@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Acessos aos Sistemas · DETRAN-SP</title>
+
+  <!-- Tipografia (Open Sans) + Ícones Material Symbols (via Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ============ APP BAR / TOPO ============ -->
+  <header class="app-bar">
+    <div class="app-bar__inner">
+      <!--
+        MARCA OFICIAL Detran.SP (versão horizontal) em assets/detran-sp-horizontal.svg
+        Regras respeitadas: proporções e cores originais preservadas, sem efeitos.
+        Área de proteção (margem de segurança) garantida pelo espaçamento de .app-bar__brand.
+      -->
+      <div class="app-bar__brand">
+        <img src="assets/logo-detran-sp.png" alt="Detran.SP" class="brand-logo" />
+      </div>
+
+      <div class="app-bar__center">
+        <h1>Consulta de Acessos aos Sistemas</h1>
+        <p>Governança de acessos aos sistemas corporativos</p>
+      </div>
+
+      <div class="app-bar__actions">
+        <button class="icon-btn" title="Notificações" aria-label="Notificações">
+          <span class="material-symbols-rounded">notifications</span>
+        </button>
+        <div class="app-user">
+          <div class="app-user__avatar">PR</div>
+          <div class="app-user__info">
+            <span class="app-user__name">Presidência</span>
+            <span class="app-user__role" id="viewScope">Visão Corporativa · Autarquia</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ============ 1. INDICADORES EXECUTIVOS ============ -->
+    <section class="kpi-row" aria-label="Indicadores executivos" id="kpiRow"></section>
+
+    <!-- ============ 2. BARRA DE FILTROS EXECUTIVA ============ -->
+    <section class="toolbar" aria-label="Filtros de pesquisa">
+      <div class="tb-search">
+        <span class="tb-label">Pesquisar</span>
+        <div class="input-wrap">
+          <span class="material-symbols-rounded input-wrap__icon">search</span>
+          <input type="text" id="filtroUsuario" placeholder="Pesquisar colaborador por nome" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="tb-field">
+        <span class="tb-label">Diretoria</span>
+        <div class="select-wrap">
+          <span class="material-symbols-rounded select-wrap__icon">apartment</span>
+          <select id="filtroDiretoria">
+            <option value="todas">Todas (Visão Corporativa)</option>
+          </select>
+          <span class="material-symbols-rounded select-wrap__arrow">expand_more</span>
+        </div>
+      </div>
+
+      <div class="tb-field">
+        <span class="tb-label">Sistema</span>
+        <div class="multiselect" id="msSistema">
+          <button type="button" class="ms-trigger" id="msTrigger" aria-haspopup="true" aria-expanded="false">
+            <span class="material-symbols-rounded ms-trigger__icon">dns</span>
+            <span class="ms-trigger__label" id="msLabel">Todos os sistemas</span>
+            <span class="material-symbols-rounded ms-trigger__arrow">expand_more</span>
+          </button>
+          <div class="ms-panel" id="msPanel" hidden>
+            <label class="ms-option ms-option--all">
+              <input type="checkbox" id="msAll" checked />
+              <span class="ms-check"></span>
+              <span class="ms-option__txt">Todos os sistemas</span>
+            </label>
+            <div class="ms-divider"></div>
+            <div id="msOptions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tb-actions">
+        <button class="btn btn--filled" id="btnPesquisar">
+          <span class="material-symbols-rounded">search</span>
+          Pesquisar
+        </button>
+        <button class="btn btn--tonal" id="btnLimpar">
+          <span class="material-symbols-rounded">filter_alt_off</span>
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 3. ÁREA DE RESULTADOS (ACCORDIONS FULL-WIDTH) ============ -->
+    <div class="results-head">
+      <h2 class="results-head__title">Sistemas</h2>
+      <div class="results-head__actions">
+        <button class="btn-text" id="btnExpandir">
+          <span class="material-symbols-rounded">unfold_more</span>
+          Expandir todos
+        </button>
+        <button class="btn-text" id="btnRecolher">
+          <span class="material-symbols-rounded">unfold_less</span>
+          Recolher todos
+        </button>
+      </div>
+    </div>
+    <section class="results" id="results" aria-label="Sistemas e acessos"></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <span class="material-symbols-rounded">search_off</span>
+      <h3>Nenhum resultado encontrado</h3>
+      <p>Ajuste os filtros e tente novamente.</p>
+    </div>
+  </main>
+
+  <!-- ============ MODAL "VISUALIZAR" ============ -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__header">
+        <h3 class="modal__title" id="modalTitle"></h3>
+        <button class="modal__close" id="modalClose" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="modal__body" id="modalBody"></div>
+      <div class="modal__footer">
+        <button class="btn btn--tonal" id="modalFooterClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <span>Protótipo navegável · Dados fictícios para validação de UX · DETRAN-SP</span>
+    <span>Não conectado ao Databricks · Sem persistência de dados</span>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
